@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interactif – Perception Sonore</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1a1a2e;
+            --cream: #faf7f2;
+            --accent: #c0392b;
+            --correct: #27ae60;
+            --wrong: #e74c3c;
+            --gold: #d4a843;
+            --border: #d4c9b8;
+        }
+
+        body {
+            background: var(--cream);
+            color: var(--ink);
+            font-family: 'Source Serif 4', serif;
+            margin: 0; padding: 0; line-height: 1.6;
+        }
+
+        header {
+            background: var(--ink);
+            color: var(--cream);
+            padding: 3rem 1rem;
+            text-align: center;
+            border-bottom: 4px solid var(--gold);
+        }
+
+        header h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin: 0; }
+        header p { color: var(--gold); letter-spacing: 2px; text-transform: uppercase; font-size: 0.9rem; }
+
+        main { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
+
+        .question-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .question-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .options { display: grid; gap: 0.5rem; }
+        
+        .option-label {
+            display: block;
+            padding: 0.8rem;
+            background: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option-label:hover { background: #eee; }
+
+        input[type="radio"], input[type="text"] { margin-right: 10px; }
+        
+        input[type="text"] {
+            padding: 8px;
+            border: 1px solid var(--border);
+            width: 80%;
+            font-family: inherit;
+        }
+
+        /* Corrections */
+        .feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 4px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .feedback.show { display: block; }
+        .feedback.is-correct { background: #d4edda; color: #155724; border-left: 5px solid var(--correct); }
+        .feedback.is-wrong { background: #f8d7da; color: #721c24; border-left: 5px solid var(--wrong); }
+
+        .btn-container { text-align: center; margin: 3rem 0; }
+        
+        button {
+            background: var(--ink);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 1rem 2.5rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { background: var(--gold); color: var(--ink); }
+
+        #result-final {
+            display: none;
+            text-align: center;
+            background: var(--ink);
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <p>Enseignement Scientifique - 1ère</p>
+    <h1>Quiz de Révision : L'Audition</h1>
+</header>
+
+<main>
+    <div id="result-final"></div>
+
+    <form id="quiz-form">
+        <div class="question-card">
+            <span class="question-text">1. Le son est une onde mécanique de quel type ?</span>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q1" value="a"> Transversale (comme la lumière)</label>
+                <label class="option-label"><input type="radio" name="q1" value="b"> Longitudinale (vibration du milieu)</label>
+            </div>
+            <div class="feedback" id="f1">Correction : C'est une onde <strong>longitudinale</strong> car elle résulte de compressions et dilatations du milieu de propagation.</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">2. Quelle est la plage de fréquences perçue par une oreille humaine saine ?</span>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q2" value="a"> 20 Hz à 20 000 Hz</label>
+                <label class="option-label"><input type="radio" name="q2" value="b"> 0 Hz à 100 000 Hz</label>
+                <label class="option-label"><input type="radio" name="q2" value="c"> 200 Hz à 2 000 Hz</label>
+            </div>
+            <div class="feedback" id="f2">Correction : L'humain perçoit de <strong>20 à 20 000 Hz</strong>. En dessous, ce sont les infrasons ; au-dessus, les ultrasons.</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">3. Qu'est-ce qui caractérise la "hauteur" d'un son (grave/aigu) ?</span>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q3" value="a"> L'amplitude</label>
+                <label class="option-label"><input type="radio" name="q3" value="b"> La fréquence</label>
+            </div>
+            <div class="feedback" id="f3">Correction : La <strong>fréquence</strong> détermine la hauteur. Plus elle est élevée, plus le son est aigu.</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">4. Quel organe transforme la vibration mécanique en message nerveux ?</span>
+            <input type="text" id="q4" placeholder="Tape ta réponse ici...">
+            <div class="feedback" id="f4">Correction : C'est la <strong>cochlée</strong> (grâce aux cellules ciliées).</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">5. Comment appelle-t-on les trois petits os de l'oreille moyenne ?</span>
+            <input type="text" id="q5" placeholder="Nomme les 3 os ou leur groupe...">
+            <div class="feedback" id="f5">Correction : Ce sont les <strong>osselets</strong> (Marteau, Enclume, Étrier).</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">6. Quel est le seuil de danger (en dB) pour une exposition prolongée ?</span>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q6" value="a"> 50 dB</label>
+                <label class="option-label"><input type="radio" name="q6" value="b"> 85 dB</label>
+                <label class="option-label"><input type="radio" name="q6" value="c"> 120 dB</label>
+            </div>
+            <div class="feedback" id="f6">Correction : Le danger commence à <strong>85 dB</strong>. À 120 dB, on atteint le seuil de douleur.</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">7. Les cellules ciliées peuvent-elles se régénérer après avoir été détruites ?</span>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q7" value="a"> Oui</label>
+                <label class="option-label"><input type="radio" name="q7" value="b"> Non, c'est irréversible</label>
+            </div>
+            <div class="feedback" id="f7">Correction : <strong>Non</strong>. Leur destruction entraîne une surdité irréversible.</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">8. Quelle aire du cerveau traite les messages auditifs ?</span>
+            <input type="text" id="q8" placeholder="Lobe...">
+            <div class="feedback" id="f8">Correction : Le <strong>lobe temporal</strong> (aire auditive).</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">9. Comment appelle-t-on une vibration supérieure à 20 000 Hz ?</span>
+            <input type="text" id="q9">
+            <div class="feedback" id="f9">Correction : Un <strong>ultrason</strong>.</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">10. Que fait le tympan sous l'effet d'une onde sonore ?</span>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q10" value="a"> Il fond</label>
+                <label class="option-label"><input type="radio" name="q10" value="b"> Il vibre</label>
+                <label class="option-label"><input type="radio" name="q10" value="c"> Il crée de l'électricité</label>
+            </div>
+            <div class="feedback" id="f10">Correction : Le tympan <strong>vibre</strong>, comme la peau d'un tambour.</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">11. Le son peut-il se propager dans le vide sidéral ?</span>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q11" value="a"> Oui</label>
+                <label class="option-label"><input type="radio" name="q11" value="b"> Non</label>
+            </div>
+            <div class="feedback" id="f11">Correction : <strong>Non</strong>, car il n'y a pas de molécules d'air pour vibrer.</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">12. Quel osselet appuie sur la fenêtre ovale de la cochlée ?</span>
+            <input type="text" id="q12">
+            <div class="feedback" id="f12">Correction : L'<strong>étrier</strong>.</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">13. Qu'est-ce qui est mesuré par les décibels (dB) ?</span>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q13" value="a"> La fréquence</label>
+                <label class="option-label"><input type="radio" name="q13" value="b"> Le niveau d'intensité sonore</label>
+            </div>
+            <div class="feedback" id="f13">Correction : Les dB mesurent le <strong>niveau d'intensité sonore</strong> (l'amplitude).</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">14. Quel nerf transporte le message de l'oreille au cerveau ?</span>
+            <input type="text" id="q14">
+            <div class="feedback" id="f14">Correction : Le <strong>nerf auditif</strong>.</div>
+        </div>
+
+        <div class="question-card">
+            <span class="question-text">15. Si on s'éloigne d'une source, que se passe-t-il pour l'intensité sonore ?</span>
+            <div class="options">
+                <label class="option-label"><input type="radio" name="q15" value="a"> Elle augmente</label>
+                <label class="option-label"><input type="radio" name="q15" value="b"> Elle diminue</label>
+            </div>
+            <div class="feedback" id="f15">Correction : Elle <strong>diminue</strong> (atténuation géométrique).</div>
+        </div>
+
+        <div class="btn-container">
+            <button type="button" onclick="checkQuiz()">VÉRIFIER MES RÉPONSES</button>
+        </div>
+    </form>
+</main>
+
+<script>
+    function checkQuiz() {
+        let score = 0;
+        const total = 15;
+        
+        // Réponses correctes
+        const answers = {
+            q1: "b", q2: "a", q3: "b", q6: "b", q7: "b", q10: "b", q11: "b", q13: "b", q15: "b"
+        };
+        const textAnswers = {
+            q4: "cochlée", q5: "osselets", q8: "temporal", q9: "ultrason", q12: "étrier", q14: "auditif"
+        };
+
+        // Vérification Radios
+        for (let q in answers) {
+            const selected = document.querySelector(`input[name="${q}"]:checked`);
+            const feedback = document.getElementById('f' + q.substring(1));
+            feedback.classList.add('show');
+            
+            if (selected && selected.value === answers[q]) {
+                score++;
+                feedback.classList.add('is-correct');
+            } else {
+                feedback.classList.add('is-wrong');
+            }
+        }
+
+        // Vérification Textes
+        for (let q in textAnswers) {
+            const input = document.getElementById(q);
+            const val = input.value.toLowerCase();
+            const feedback = document.getElementById('f' + q.substring(1));
+            feedback.classList.add('show');
+
+            if (val.includes(textAnswers[q])) {
+                score++;
+                feedback.classList.add('is-correct');
+            } else {
+                feedback.classList.add('is-wrong');
+            }
+        }
+
+        // Résultat final
+        const resBox = document.getElementById('result-final');
+        resBox.style.display = "block";
+        resBox.innerHTML = `<h2>Score : ${score} / ${total}</h2>`;
+        if(score === total) resBox.innerHTML += "<p>Excellent ! Tu es un pro de l'audition !</p>";
+        else resBox.innerHTML += "<p>Regarde les corrections en rouge pour progresser.</p>";
+        
+        window.scrollTo(0, 0);
+    }
+</script>
+
+</body>
+</html>
